@@ -15,6 +15,17 @@ class Transformation:
     reduction_point: np.ndarray
 
 
+@dataclasses.dataclass(frozen=True)
+class StableAreaDiagnostics:
+    """Extra output of :func:`icp_with_stable_areas` when ``diagnosis=True``"""
+
+    #: Boolean mask over ``epoch.cloud`` of the epoch that was registered.
+    #: ``True`` marks points in the supervoxels classified as stable in the
+    #: final iteration. Points in supervoxels with fewer than ``min_svp_num``
+    #: points are never classified, so they are ``False``.
+    stable_mask: np.ndarray
+
+
 def _fit_transform(A, B, reduction_point=None):
     """Find a transformation that fits two point clouds onto each other"""
 
@@ -301,6 +312,7 @@ def icp_with_stable_areas(
     supervoxel_resolution,
     min_svp_num=10,
     reduction_point=None,
+    diagnosis=False,
 ):
     """Perform a registration method
 
@@ -335,7 +347,16 @@ def icp_with_stable_areas(
         A translation vector to apply before applying rotation and scaling.
         This is used to increase the numerical accuracy of transformation.
     :type reduction_point: np.ndarray
-
+    :param diagnosis:
+        If ``True``, also return which points of ``epoch`` were classified as
+        stable in the final iteration, e.g. to check the detected stable area
+        or tune the parameters.
+    :type diagnosis: bool
+    :return:
+        The transformation. With ``diagnosis=True``, a tuple
+        ``(transformation, diagnostics)``, where ``diagnostics`` is a
+        :class:`StableAreaDiagnostics`.
+    :rtype: Transformation or tuple[Transformation, StableAreaDiagnostics]
     """
 
     from py4dgeo.epoch import as_epoch
@@ -376,7 +397,7 @@ def icp_with_stable_areas(
 
     k = 50  # Number of nearest neighbors to consider in supervoxel segmentation
 
-    clouds_pc1, _, centroids_pc1, _ = _py4dgeo.segment_pc_in_supervoxels(
+    clouds_pc1, _, centroids_pc1, _, _ = _py4dgeo.segment_pc_in_supervoxels(
         reference_epoch,
         reference_epoch.kdtree,
         reference_epoch.normals,
@@ -389,6 +410,7 @@ def icp_with_stable_areas(
         normals2,
         centroids_pc2,
         boundary_points_pc2,
+        indices_pc2,
     ) = _py4dgeo.segment_pc_in_supervoxels(
         epoch, epoch.kdtree, epoch.normals, supervoxel_resolution, k, min_svp_num
     )
@@ -427,6 +449,7 @@ def icp_with_stable_areas(
 
         stablePC2 = []  # Stable supervoxels
         normPC2 = []  # Stable supervoxel's normals
+        stable_sv = []  # Indices of the stable supervoxels
 
         dt_point = dis_threshold + 2 * basicRes
 
@@ -438,6 +461,7 @@ def icp_with_stable_areas(
             ):
                 stablePC2.append(clouds_pc2[i])
                 normPC2.append(normals2[i])
+                stable_sv.append(i)
 
         # Handle empty stablePC2
         if len(stablePC2) == 0:
@@ -500,7 +524,13 @@ def icp_with_stable_areas(
 
         transMatFinal = trans_mat_cur @ transMatFinal
 
-    return Transformation(
+    transformation = Transformation(
         affine_transformation=transMatFinal,
         reduction_point=reduction_point,
     )
+    if not diagnosis:
+        return transformation
+
+    stable_mask = np.zeros(len(epoch.cloud), dtype=bool)
+    stable_mask[np.concatenate([indices_pc2[i] for i in stable_sv])] = True
+    return transformation, StableAreaDiagnostics(stable_mask=stable_mask)

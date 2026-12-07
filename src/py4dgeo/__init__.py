@@ -14,6 +14,7 @@ from py4dgeo.registration import (
     iterative_closest_point,
     point_to_plane_icp,
     icp_with_stable_areas,
+    StableAreaDiagnostics,
 )
 from py4dgeo.c2c import C2C
 from py4dgeo.segmentation import (
