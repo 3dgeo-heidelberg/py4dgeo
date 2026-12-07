@@ -399,9 +399,6 @@ def test_deepcopy_unbuilt_kdtree_stays_separate():
     assert epoch.kdtree.leaf_parameter() == 0
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AttributeError, reason="__getstate__ does not store normals"
-)
 def test_deepcopy_normals_are_independent():
     epoch = _deepcopy_epoch()
     copied = copy.deepcopy(epoch)
@@ -410,11 +407,6 @@ def test_deepcopy_normals_are_independent():
     assert not np.shares_memory(copied.normals, epoch.normals)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AttributeError,
-    reason="__getstate__ does not store additional_dimensions",
-)
 def test_deepcopy_additional_dimensions_are_independent():
     epoch = _deepcopy_epoch()
     copied = copy.deepcopy(epoch)
@@ -425,11 +417,6 @@ def test_deepcopy_additional_dimensions_are_independent():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AttributeError,
-    reason="__getstate__ does not store transformations",
-)
 def test_deepcopy_transformation_history_is_independent():
     epoch = _deepcopy_epoch()
     epoch.transform(translation=np.array([1.0, 0.0, 0.0]))
@@ -438,3 +425,30 @@ def test_deepcopy_transformation_history_is_independent():
     assert len(copied.transformation) == 1
     copied.transform(translation=np.array([0.0, 1.0, 0.0]))
     assert len(epoch.transformation) == 1
+
+
+def test_deepcopy_without_normals_or_additional_dimensions():
+    epoch = Epoch(np.random.default_rng(0).random((10, 3)))
+    copied = copy.deepcopy(epoch)
+
+    assert copied._normals is None
+    assert copied.additional_dimensions is None
+    assert copied.transformation == []
+
+
+def test_deepcopy_scanpos_info_is_independent():
+    epoch = _deepcopy_epoch()
+    epoch.scanpos_info = [[0.0, 0.0, 0.0]]
+    copied = copy.deepcopy(epoch)
+
+    assert copied.scanpos_info == epoch.scanpos_info
+    copied.scanpos_info[0][0] = 5.0
+    assert epoch.scanpos_info[0][0] == 0.0
+
+
+def test_deepcopy_leaves_pickled_state_unchanged():
+    epoch = _deepcopy_epoch()
+    version, metadata, _ = epoch.__getstate__()
+
+    assert version == PY4DGEO_EPOCH_FILE_FORMAT_VERSION
+    assert set(metadata) == set(epoch.metadata)
