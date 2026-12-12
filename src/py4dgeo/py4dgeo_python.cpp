@@ -496,6 +496,7 @@ PYBIND11_MODULE(_py4dgeo, m)
           py::list np_arrays_centroid;
           py::list np_arrays_boundary_points;
           py::list np_arrays_normals;
+          py::list np_arrays_indices;
 
           for (const auto& sv : supervoxels) {
             // Convert Eigen::MatrixXd to a NumPy array
@@ -520,12 +521,15 @@ PYBIND11_MODULE(_py4dgeo, m)
             np_arrays_normals.append(np_array_normals);
             np_arrays_centroid.append(np_array_centroid);
             np_arrays_boundary_points.append(np_array_boundary_points);
+            np_arrays_indices.append(
+              py::array_t<IndexType>(sv.indices.size(), sv.indices.data()));
           }
 
           return std::make_tuple(np_arrays_cloud,
                                  np_arrays_normals,
                                  np_arrays_centroid,
-                                 np_arrays_boundary_points);
+                                 np_arrays_boundary_points,
+                                 np_arrays_indices);
         });
 
   // Perform a transformation of a point cloud using Gauss-Newton method

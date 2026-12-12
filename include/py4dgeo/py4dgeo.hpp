@@ -86,6 +86,8 @@ struct Supervoxel
   EigenNormalSet normals;
   Eigen::Vector3d centroid;
   EigenPointCloud boundary_points;
+  // Indices of the supervoxel's points in the segmented epoch's cloud
+  std::vector<IndexType> indices;
 
   // Default constructor
   Supervoxel()
@@ -93,6 +95,7 @@ struct Supervoxel
     , normals()
     , centroid()
     , boundary_points()
+    , indices()
   {
   }
 
