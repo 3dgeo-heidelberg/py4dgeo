@@ -10,6 +10,7 @@ from py4dgeo.util import (
 )
 from numpy.lib.recfunctions import append_fields
 
+import copy
 import dateparser
 import datetime
 import json
@@ -570,6 +571,22 @@ class Epoch(_py4dgeo.Epoch):
 
         # Set the base class object
         _py4dgeo.Epoch.__setstate__(self, base)
+
+    def __deepcopy__(self, memo):
+        """Deep copy the epoch, including normals, additional dimensions and
+        the transformation history
+
+        Pickling stores only the metadata and the C++ base object, and its
+        format is versioned, so the remaining Python attributes are copied
+        here instead of being added to the pickled state.
+        """
+        new = type(self).__new__(type(self))
+        memo[id(self)] = new
+        new.__setstate__(copy.deepcopy(self.__getstate__(), memo))
+        for key, value in self.__dict__.items():
+            if key not in new.__dict__:
+                new.__dict__[key] = copy.deepcopy(value, memo)
+        return new
 
 
 def save_epoch(epoch, filename):
