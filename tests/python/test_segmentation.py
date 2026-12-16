@@ -299,6 +299,7 @@ def test_custom_distance_function(analysis):
     class Custom4DOBC(RegionGrowingAlgorithm):
         def distance_measure(self):
             return custom_distance
+
     algo = Custom4DOBC(neighborhood_radius=2.0, seed_subsampling=20)
     objects = algo.run(analysis)
 
