@@ -422,6 +422,7 @@ segment_pc(Epoch& epoch,
 
     sv.cloud.resize(sv_iter.size(), 3);
     sv.normals.resize(sv_iter.size(), 3);
+    sv.indices.assign(sv_iter.begin(), sv_iter.end());
     for (int i = 0; i < sv_iter.size(); i++) {
       sv.cloud.row(i) = epoch.cloud.row(sv_iter[i]);
       sv.normals.row(i) = normals.row(sv_iter[i]);
