@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 namespace py4dgeo {
@@ -25,7 +26,7 @@ compute_multiscale_directions(const Epoch& epoch,
                               EigenNormalSetRef result,
                               std::vector<double>& used_radii)
 {
-  used_radii.resize(corepoints.rows());
+  used_radii.assign(corepoints.rows(), 0.0);
   const Eigen::Vector3d orientation_vector = orientation.row(0).transpose();
 
   auto radius_search = get_radius_search_function(epoch, normal_radii);
@@ -38,6 +39,9 @@ compute_multiscale_directions(const Epoch& epoch,
 #endif
   for (IndexType i = 0; i < corepoints.rows(); ++i) {
     vault.run([&]() {
+      // Stays NaN if none of the radii yields a valid plane
+      result.row(i).setConstant(std::numeric_limits<double>::quiet_NaN());
+
       double highest_planarity = 0.0;
       Eigen::Matrix3d cov;
       Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver{};

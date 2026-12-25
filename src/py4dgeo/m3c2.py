@@ -121,6 +121,13 @@ class M3C2(M3C2LikeAlgorithm):
         super().__init__(**kwargs)
 
     def directions(self):
+        """The normal direction(s) to use for this algorithm.
+
+        If none of the normal radii yields a valid plane for a core point (e.g.
+        because it has too few neighbors), its normal and therefore its M3C2
+        distance are NaN and its entry in :meth:`directions_radii` is 0.
+        """
+
         # If we already have normals, we return them. This happens e.g. if the user
         # explicitly provided them or if we already computed them in a previous run.
         if self.corepoint_normals is not None:

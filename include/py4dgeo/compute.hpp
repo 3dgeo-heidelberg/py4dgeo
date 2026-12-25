@@ -85,7 +85,11 @@ median_iqr_distance(const DistanceUncertaintyCalculationParameters&);
 
 /* Compute interfaces used in the M3C2 main algorithm */
 
-/** @brief Compute M3C2 multi scale directions */
+/** @brief Compute M3C2 multi scale directions
+ *
+ * If none of the radii yields a valid plane for a core point (e.g. because it
+ * has too few neighbors), its direction is set to NaN and its used radius to 0.
+ */
 void
 compute_multiscale_directions(const Epoch&,
                               EigenPointCloudConstRef,
