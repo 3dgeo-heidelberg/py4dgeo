@@ -452,3 +452,29 @@ def test_deepcopy_leaves_pickled_state_unchanged():
 
     assert version == PY4DGEO_EPOCH_FILE_FORMAT_VERSION
     assert set(metadata) == set(epoch.metadata)
+
+
+def test_copy_without_normals():
+    epoch = Epoch(np.random.default_rng(0).random((10, 3)))
+    copied = epoch.copy()
+
+    assert copied._normals is None
+    assert np.array_equal(copied.cloud, epoch.cloud)
+    assert not np.shares_memory(copied.cloud, epoch.cloud)
+
+
+def test_copy_with_normals_is_independent():
+    rng = np.random.default_rng(0)
+    epoch = Epoch(rng.random((10, 3)), normals=rng.random((10, 3)))
+    copied = epoch.copy()
+
+    assert np.array_equal(copied.normals, epoch.normals)
+    assert not np.shares_memory(copied.normals, epoch.normals)
+
+
+def test_slicing_without_normals():
+    epoch = Epoch(np.random.default_rng(0).random((10, 3)))
+    sliced = epoch[::2]
+
+    assert sliced._normals is None
+    assert np.array_equal(sliced.cloud, epoch.cloud[::2])
