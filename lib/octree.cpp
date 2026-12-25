@@ -238,6 +238,10 @@ Octree::get_cells_intersected_by_sphere(
   Octree::KeyContainer& inside,
   Octree::KeyContainer& intersecting) const
 {
+  // A non-finite query point has no neighbors and no valid cell indices
+  if (!query_point.allFinite())
+    return 0;
+
   // Number of cells per axis at this level is 2^level
   const unsigned int num_cells = 1u << level;
   const Eigen::Vector3d cellSize = cell_size[level];

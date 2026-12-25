@@ -255,6 +255,14 @@ def test_normal_computation(epochs):
     assert normals.shape == epoch.cloud.shape
 
 
+def test_normal_computation_isolated_point(epochs):
+    epoch, _ = epochs
+    cloud = np.vstack([epoch.cloud, epoch.cloud.max(axis=0) + 100])
+    normals = Epoch(cloud).calculate_normals(radius=1.5)
+    assert np.allclose(np.linalg.norm(normals[:-1], axis=1), 1)
+    assert np.isnan(normals[-1]).all()
+
+
 def test_epoch_saveload_w_normals(epochs_las_w_normals):
     epoch1_las, _ = epochs_las_w_normals
 

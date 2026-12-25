@@ -141,6 +141,9 @@ class Epoch(_py4dgeo.Epoch):
     ):
         """Calculate point cloud normals
 
+        Points for which no plane can be computed, for example isolated
+        points, get a normal of NaN.
+
         :param radius:
             The radius used to determine the neighborhood of a point.
 
