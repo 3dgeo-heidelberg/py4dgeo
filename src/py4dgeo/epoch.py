@@ -192,7 +192,7 @@ class Epoch(_py4dgeo.Epoch):
 
         new_epoch = Epoch(
             self.cloud.copy(),
-            normals=self.normals.copy() if self.normals is not None else None,
+            normals=self._normals.copy() if self._normals is not None else None,
             additional_dimensions=(
                 self.additional_dimensions.copy()
                 if self.additional_dimensions is not None
@@ -214,7 +214,7 @@ class Epoch(_py4dgeo.Epoch):
 
         return Epoch(
             self.cloud[ind],
-            normals=self.normals[ind] if self.normals is not None else None,
+            normals=self._normals[ind] if self._normals is not None else None,
             additional_dimensions=(
                 self.additional_dimensions[ind]
                 if self.additional_dimensions is not None
