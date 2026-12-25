@@ -8,6 +8,7 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 using namespace py4dgeo;
@@ -98,5 +99,17 @@ TEST_CASE("Affine Transformation", "[compute]")
       epoch_test_s, epoch_test_s.kdtree, resolution, k, normals);
 
     REQUIRE(result.size() == n_supervoxels);
+
+    // Points without a valid normal are still assigned to a supervoxel
+    EigenNormalSet nan_normals = normals;
+    EigenNormalSet zero_normals = normals;
+    for (IndexType i = 0; i < normals.rows(); i += 5) {
+      nan_normals.row(i).setConstant(std::numeric_limits<double>::quiet_NaN());
+      zero_normals.row(i).setZero();
+    }
+    REQUIRE(supervoxel_segmentation(
+              epoch_test_s, epoch_test_s.kdtree, resolution, k, nan_normals) ==
+            supervoxel_segmentation(
+              epoch_test_s, epoch_test_s.kdtree, resolution, k, zero_normals));
   }
 }

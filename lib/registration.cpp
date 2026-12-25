@@ -130,8 +130,13 @@ point_2_point_VCCS_distance(const Eigen::RowVector3d& point1,
                             double resolution)
 {
   double distance = (point1 - point2).norm();
+  double similarity = std::fabs(normal1.dot(normal2));
 
-  return 1.0 - std::fabs(normal1.dot(normal2)) + distance / resolution * 0.4;
+  // Points without a valid normal are not similar to any other point
+  if (!std::isfinite(similarity))
+    similarity = 0.0;
+
+  return 1.0 - similarity + distance / resolution * 0.4;
 }
 
 std::vector<std::vector<int>>
@@ -496,6 +501,10 @@ fit_transform_GN(EigenPointCloudConstRef trans_cloud,
     a = trans_cloud.row(i);
     b = reference_cloud.row(i);
     n = reference_normals.row(i);
+
+    // Points without a valid normal do not contribute to the fit
+    if (!n.allFinite())
+      continue;
 
     Eigen::Vector3d Rot_a = Rot * a;
     double e = (Rot_a + trans - b).dot(n);

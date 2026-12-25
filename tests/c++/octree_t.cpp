@@ -11,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <string>
@@ -189,4 +190,21 @@ TEST_CASE("Octree is correctly build", "[octree]")
       REQUIRE(computed_max_population == tree.get_max_cell_population(level));
     }
   }
+}
+
+TEST_CASE("Octree radius search with a non-finite query point", "[octree]")
+{
+  auto [cloud, corepoints] = testcloud();
+  Epoch epoch(*cloud);
+  epoch.octree.build_tree();
+
+  constexpr double nan = std::numeric_limits<double>::quiet_NaN();
+  const double radius = 3.0;
+  const unsigned int level =
+    epoch.octree.find_appropriate_level_for_radius_search(radius);
+
+  RadiusSearchResult result;
+  REQUIRE(epoch.octree.radius_search(
+            Eigen::Vector3d(nan, nan, nan), radius, level, result) == 0);
+  REQUIRE(result.empty());
 }
